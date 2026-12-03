@@ -1,16 +1,6 @@
 /* The welcome screen and the conversation share one composer. */
 .conversation-bar { display: none; }
 .composer-group { position: relative; }
-.usage-wrap { position: relative; margin-left: auto; margin-right: 9px; }
-#usage-button { display: flex; align-items: center; gap: 5px; height: 30px; padding: 0 5px; border-radius: 7px; color: #777a80; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
-#usage-button:hover,#usage-button[aria-expanded=true] { background: #f4f5f7; color: #454752; }
-.usage-ring { width: 14px; height: 14px; display: inline-block; border-radius: 50%; background: conic-gradient(#626a82 var(--usage-percent,70%), #e4e6eb 0); mask: radial-gradient(circle, transparent 43%, black 50%); }
-#usage-detail { position: absolute; z-index: 9; bottom: calc(100% + 9px); right: 0; width: max-content; color: white; background: #292a2f; box-shadow: 0 4px 18px #17182b22; border-radius: 10px; padding: 13px 15px; text-align: left; }
-#usage-detail::after { content: ''; position: absolute; right: 13px; bottom: -4px; width: 8px; height: 8px; transform: rotate(45deg); background: #292a2f; }
-#usage-detail dl { margin: 0; font-size: 12px; line-height: 1.75; }
-#usage-detail dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
-#usage-detail dt { color: #c7c8cd; }
-#usage-detail dd { margin: 0; font-variant-numeric: tabular-nums; }
 :root { --action-blue: #0167ff; }
 body { --sidebar: 240px; --reading-width: 832px; --pane-width: min(38%,520px); background: #f7f7f7; }
 #workspace { margin: 0; border: 0; border-left: 1px solid #e8e8e8; border-radius: 0; background: #fff; }

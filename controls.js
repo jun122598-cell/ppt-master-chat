@@ -7,34 +7,6 @@
     sidebarSwitch.setAttribute('aria-label', collapsed ? '展开侧栏' : '收起侧栏');
     sidebarSwitch.title = sidebarSwitch.getAttribute('aria-label');
   });
-  const wrap = document.querySelector('.usage-wrap');
-  const button = document.getElementById('usage-button');
-  const detail = document.getElementById('usage-detail');
-  let pinned = false;
-  function show(open) {
-    detail.hidden = !open;
-    button.setAttribute('aria-expanded', String(open));
-  }
-  function syncUsageExample() {
-    pinned = location.hash === '#usage-70';
-    show(pinned);
-  }
-  syncUsageExample();
-  window.addEventListener('hashchange', syncUsageExample);
-  document.getElementById('sidebar').addEventListener('click', event => {
-    if (event.target.closest('#new-chat, .history-item')) {
-      pinned = false;
-      show(false);
-    }
-  });
-  wrap.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(true); });
-  wrap.addEventListener('pointerleave', () => { if (!pinned) show(false); });
-  button.addEventListener('focus', () => show(true));
-  button.addEventListener('blur', () => { pinned = false; show(false); });
-  button.addEventListener('click', () => { pinned = !pinned; show(pinned); });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { pinned = false; show(false); }
-  });
 })();
 
 (() => {

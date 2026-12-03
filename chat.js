@@ -14,8 +14,6 @@
     const stages = ['processing', 'long', 'questions', 'writing', 'complete', 'activity']
     const activity = window.PPTActivity
     const issueTypes = ['send-failed', 'network-error', 'unavailable']
-    const contextCapacity = 1049000
-    const sampleStartingTokens = Math.round(contextCapacity * .7)
     const networked = /^(https?):$/.test(location.protocol)
     let online = !networked || navigator.onLine
     let failedNetworkCheck = false
@@ -66,8 +64,8 @@
       return node
     }
 
-    function createConversation(title, isExample = false) {
-      return { id: 'chat-' + ++sequence, title, stage: 'long', messages: [], draft: newDraft(), job: null, issue: null, model: null, preview: false, scrollTop: null, initialUsageEstimate: isExample ? null : 0 }
+    function createConversation(title) {
+      return { id: 'chat-' + ++sequence, title, stage: 'long', messages: [], draft: newDraft(), job: null, issue: null, model: null, preview: false, scrollTop: null }
     }
     const draft = () => active?.draft || (imageDemo === 'images-draft' ? imageDraft : emptyDraft)
     const generating = c => Boolean(c?.job && !c.job.paused && !c.issue)
@@ -151,24 +149,6 @@
     }, { passive: true })
     byId('back-to-latest')?.addEventListener('click', () => scrollLatest(true))
 
-    function usage(c) {
-      let chars = 0
-      for (const message of c?.messages || []) {
-        const value = message.text || (message.kind === 'writing' ? '' : message.node?.querySelector('.assistant-content')?.innerText) || ''
-        chars += value.length
-        if (message.kind === 'writing') chars += message.limit || 0
-      }
-      const estimate = Math.ceil(chars * 0.85)
-      // Preloaded messages are already included in the example's starting usage.
-      if (c) c.initialUsageEstimate ??= estimate
-      const tokens = sampleStartingTokens + estimate - (c?.initialUsageEstimate ?? 0)
-      const percentage = tokens / contextCapacity * 100
-      if (byId('usage')) byId('usage').textContent = percentage > 0 && percentage < 1 ? '<1%' : Math.min(100, Math.round(percentage)) + '%'
-      if (byId('used-tokens')) byId('used-tokens').textContent = tokens.toLocaleString('en-US')
-      if (byId('message-count')) byId('message-count').textContent = String((c?.messages || []).length)
-      byId('usage-button')?.style.setProperty('--usage-percent', Math.min(100, percentage) + '%')
-    }
-
     function renderHistory() {
       historyList.replaceChildren()
       for (const c of conversations) {
@@ -250,7 +230,6 @@
       renderPreview()
       renderNotice()
       updateComposer()
-      usage(active)
     }
 
     function copyText(text, node) {
@@ -594,7 +573,7 @@
             return
           }
         }
-        if (active === c) { scrollLatest(); usage(c) }
+        if (active === c) scrollLatest()
         schedule(c)
       }, delay)
     }
@@ -823,7 +802,7 @@
       for (const [kind, text] of turns) add(c, kind, { text, images: [] })
     }
     function seed(stage, title) {
-      const c = createConversation(title, true)
+      const c = createConversation(title)
       c.stage = stage
       if (stage === 'long') longConversation(c)
       else {
@@ -858,13 +837,13 @@
     conversations.push(seed('complete', names.complete), seed('processing', names.processing), seed('long', names.long))
     function route() {
       const routeName = location.hash.slice(1)
-      const stage = { 'usage-70': 'long', 'thinking-detail': 'complete' }[routeName] || routeName
+      const stage = routeName === 'thinking-detail' ? 'complete' : routeName
       imageDemo = ''
       if (issueTypes.includes(stage)) {
         let c = examples.get(stage)
         if (!c || c.issue?.kind !== stage) {
           const sample = content.samples.project
-          c = createConversation('项目进展汇报', true)
+          c = createConversation('项目进展汇报')
           const images = stage === 'send-failed' ? [{ name: '版式参考.png', url: './demo-layout.png' }] : []
           add(c, 'user', { text: sample.prompt, images })
           if (stage === 'network-error') {
@@ -897,7 +876,7 @@
         } else {
           let c = examples.get(stage)
           if (!c || c.stage !== 'processing' || c.job?.paused) {
-            c = createConversation('项目进展汇报参考图', true)
+            c = createConversation('项目进展汇报参考图')
             add(c, 'user', { text, images })
             startProcessing(c, text, true)
             conversations.unshift(c)
